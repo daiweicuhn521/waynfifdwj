@@ -11,6 +11,13 @@
         "logo": "https://epg.112114.xyz/logo/{name}.png"
     }],
 	    "sites": [
+{
+            "key": "戏曲大全",
+            "name": "戏曲大全",
+            "type": 3,
+            "api": "https://ghfast.top/https://raw.githubusercontent.com/daiweicuhn521/waynfifdwj/refs/heads/main/%E6%88%8F%E6%9B%B2%E5%A4%A7%E5%85%A8.py",
+            "genre": "shortdrama"
+        },			
  {
             "key": "疯狂影视!",
             "name": "🦊疯狂影视┃XP",
