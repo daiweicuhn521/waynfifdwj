@@ -20,8 +20,8 @@
 # 取到的 m3u8 为点播直链，ts 相对路径由播放器按 m3u8 URL 解析，无需 proxy。
 #
 # 相对母版的兼容性改动（接口与数据语义不变）：
-#   1. 返回形态：默认 JSON 字符串；类属性 _AS_JSON=False，或 init 的 extend 里
-#      传 {"as_json": false} / {"output": "dict"} 即改为返回 dict，适配不同加载器。
+#   1. 返回形态：默认 dict（OK影视等壳子直接按 dict 取结果）；类属性 _AS_JSON=True，
+#      或 init 的 extend 里传 {"as_json": true} 即改为返回 JSON 字符串。
 #   2. 方法签名容错：homeContent / categoryContent / searchContent / playerContent
 #      的可选参数均带默认值，pg、quick、filter、extend 传 int / str / None 均可；
 #      tid 传分类 id 或分类中文名都能识别；另提供 videoContent 别名兼容旧调用名。
@@ -307,7 +307,7 @@ def _maybe_https(url):
 
 # ---------------------------- 蜘蛛 ----------------------------
 class Spider(BaseSpider):
-    _AS_JSON = True   # True: 返回 JSON 字符串；False: 返回 dict
+    _AS_JSON = False  # False: 返回 dict（OK影视等壳子按此解析）；True: 返回 JSON 字符串
 
     def __init__(self, *args, **kwargs):
         try:
@@ -663,6 +663,19 @@ class Spider(BaseSpider):
             }],
         })
 
+    def isVideoFormat(self, url):
+        """壳子用它判断直链是否可播：HLS 与常见容器都认"""
+        u = _str(url).strip().lower()
+        if not u:
+            return False
+        if 'm3u8' in u:
+            return True
+        path = u.split('?')[0]
+        return any(path.endswith(x) for x in ('.mp4', '.flv', '.ts', '.mkv', '.mov', '.avi', '.wmv'))
+
+    def manualVideoCheck(self):
+        return False
+
     def playerContent(self, flag, id='', vipFlags=None):
         code = _str(id).strip()
         if not code:
@@ -696,7 +709,7 @@ class Spider(BaseSpider):
             'parse': 0,
             'jx': 0,
             'url': url,
-            'header': play_headers,
+            'header': json.dumps(play_headers, ensure_ascii=False),
             'headers': play_headers,
         })
 
